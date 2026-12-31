@@ -32,7 +32,7 @@
             <p class="af-page-header__subtitle">
                 <c:choose>
                     <c:when test="${esBombero}">
-                        Panel de Bombero: confirma la veracidad de reportes atendidos (+50 pts) para actualizar la confiabilidad ciudadana.
+                        Panel de Bombero: confirma veracidad (+50 pts) o sanciona falsas alarmas (-100 pts) para gestionar la confiabilidad ciudadana.
                     </c:when>
                     <c:otherwise>
                         Seguimiento comunitario de conatos reportados y niveles de confiabilidad ciudadana.
