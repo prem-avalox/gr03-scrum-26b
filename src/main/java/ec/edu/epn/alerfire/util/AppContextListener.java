@@ -13,6 +13,7 @@ public class AppContextListener implements ServletContextListener {
     @Override
     public void contextInitialized(ServletContextEvent sce) {
         HibernateUtil.getSessionFactory();
+        DataInitializer.inicializarDatos();
     }
 
     @Override
