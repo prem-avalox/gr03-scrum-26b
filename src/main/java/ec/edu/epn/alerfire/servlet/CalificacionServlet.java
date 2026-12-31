@@ -20,7 +20,7 @@ import java.io.IOException;
 public class CalificacionServlet extends HttpServlet {
 
     private static final String RUTA_LISTADO_INCENDIOS = "/incendios";
-    private static final String VISTA_CALIFICAR = "/WEB-INF/views/pages/home.jsp";
+    private static final String VISTA_CALIFICAR = "/WEB-INF/views/pages/incendios.jsp";
 
     private ICalificacionService calificacionService;
 
@@ -52,7 +52,11 @@ public class CalificacionServlet extends HttpServlet {
         }
 
         HttpSession session = req.getSession(false);
-        Long idIncendio = parsearId(req.getParameter("idIncendio"));
+        String paramId = req.getParameter("incendioId");
+        if (paramId == null || paramId.trim().isEmpty()) {
+            paramId = req.getParameter("idIncendio");
+        }
+        Long idIncendio = parsearId(paramId);
         if (idIncendio == null) {
             redirigirConError(req, resp, session, "Identificador de reporte inválido.");
             return;

@@ -78,8 +78,8 @@ class CalificacionServletTest {
 
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(bombero);
-        when(request.getParameter("idIncendio")).thenReturn("10");
-        when(request.getParameter("accion")).thenReturn("veridico");
+        when(request.getParameter("incendioId")).thenReturn("10");
+        when(request.getParameter("accion")).thenReturn("calificar_veraz");
         when(request.getContextPath()).thenReturn("");
         when(calificacionService.buscarIncendioPorId(10L)).thenReturn(reporte);
         when(calificacionService.confirmarVeracidad(reporte, bombero)).thenReturn(150);
@@ -99,7 +99,7 @@ class CalificacionServletTest {
 
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(bombero);
-        when(request.getParameter("idIncendio")).thenReturn("11");
+        when(request.getParameter("incendioId")).thenReturn("11");
         when(request.getContextPath()).thenReturn("");
         when(calificacionService.buscarIncendioPorId(11L)).thenReturn(yaCalificado);
 
@@ -114,6 +114,7 @@ class CalificacionServletTest {
     void rechazaCuandoIdIncendioEsInvalidoONoExiste() throws Exception {
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(bombero);
+        when(request.getParameter("incendioId")).thenReturn(null);
         when(request.getParameter("idIncendio")).thenReturn("abc");
         when(request.getContextPath()).thenReturn("");
 
@@ -129,7 +130,7 @@ class CalificacionServletTest {
         RequestDispatcher dispatcher = mock(RequestDispatcher.class);
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(bombero);
-        when(request.getRequestDispatcher("/WEB-INF/views/pages/home.jsp")).thenReturn(dispatcher);
+        when(request.getRequestDispatcher("/WEB-INF/views/pages/incendios.jsp")).thenReturn(dispatcher);
 
         servlet.doGet(request, response);
 
@@ -141,7 +142,7 @@ class CalificacionServletTest {
     void rechazaCuandoReporteNoExisteOAccionEsDesconocida() throws Exception {
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(bombero);
-        when(request.getParameter("idIncendio")).thenReturn("99");
+        when(request.getParameter("incendioId")).thenReturn("99");
         when(request.getContextPath()).thenReturn("");
         when(calificacionService.buscarIncendioPorId(99L)).thenReturn(null);
 
