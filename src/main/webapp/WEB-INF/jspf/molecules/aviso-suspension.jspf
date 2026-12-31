@@ -1,0 +1,28 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Molécula (HU-02 / T13): Aviso de cuenta suspendida en reportar-incendio.jsp (/reportar).
+    Muestra exactamente el título "Emisión de Reportes Bloqueada Temporalmente" cuando
+    el ciudadano autenticado tiene suspendido == true (3 faltas por falsa alarma).
+    Requiere en contexto: ciudadanoSuspendido (Boolean), ciudadanoAutenticado (Ciudadano, opcional).
+--%>
+<c:if test="${ciudadanoSuspendido}">
+    <section class="af-suspension-banner" role="alert" data-suspension="true">
+        <div class="af-suspension-banner__header">
+            <span class="af-badge af-badge--suspendido">CUENTA SUSPENDIDA</span>
+            <h2 class="af-suspension-banner__title">Emisión de Reportes Bloqueada Temporalmente</h2>
+        </div>
+        <p class="af-suspension-banner__text">
+            Tu cuenta ciudadana se encuentra suspendida por alcanzar el límite de
+            <strong>3 faltas por falsa alarma</strong>. Mientras la suspensión siga activa no podrás
+            registrar nuevos conatos de incendio.
+        </p>
+        <c:if test="${not empty ciudadanoAutenticado}">
+            <p class="af-suspension-banner__meta">
+                Faltas acumuladas: <strong><c:out value="${ciudadanoAutenticado.reportesFalsos}"/>/3</strong>
+                &middot;
+                Reputación actual: <strong><c:out value="${ciudadanoAutenticado.puntosReputacion}"/> pts</strong>
+            </p>
+        </c:if>
+    </section>
+</c:if>

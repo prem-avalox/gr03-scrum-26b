@@ -1,0 +1,26 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Átomo (HU-02 / T13): Botón de envío de reporte de incendio.
+    Si el ciudadano autenticado está suspendido (ciudadanoSuspendido == true),
+    se muestra deshabilitado con el texto exacto "Reporte Inhabilitado por Suspensión".
+    Requiere en contexto: ciudadanoSuspendido (Boolean).
+--%>
+<c:choose>
+    <c:when test="${ciudadanoSuspendido}">
+        <button type="submit"
+                class="af-btn af-btn--danger af-btn--disabled"
+                disabled="disabled"
+                aria-disabled="true"
+                data-bloqueado="true">
+            Reporte Inhabilitado por Suspensión
+        </button>
+    </c:when>
+    <c:otherwise>
+        <button type="submit"
+                class="af-btn af-btn--primary"
+                data-accion="crear_reporte">
+            Enviar Reporte de Incendio
+        </button>
+    </c:otherwise>
+</c:choose>

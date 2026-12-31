@@ -1,0 +1,42 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Átomo: Badge de nivel de confiabilidad, puntaje, faltas y suspensión del ciudadano.
+    Tramos HU-01: BRONCE (< 100 pts), PLATA (100 - 299 pts), ORO (>= 300 pts).
+    Suspensión HU-02: a las 3 faltas por falsa alarma marca CUENTA SUSPENDIDA.
+    Requiere en contexto: ciudadano (ec.edu.epn.alerfire.model.Ciudadano).
+--%>
+<c:if test="${not empty ciudadano}">
+    <c:choose>
+        <c:when test="${not empty ciudadano.nivelConfiabilidad and ciudadano.nivelConfiabilidad.name() eq 'ORO'}">
+            <c:set var="afNivelCss" value="af-badge--oro"/>
+            <c:set var="afNivelTexto" value="ORO"/>
+        </c:when>
+        <c:when test="${not empty ciudadano.nivelConfiabilidad and ciudadano.nivelConfiabilidad.name() eq 'PLATA'}">
+            <c:set var="afNivelCss" value="af-badge--plata"/>
+            <c:set var="afNivelTexto" value="PLATA"/>
+        </c:when>
+        <c:otherwise>
+            <c:set var="afNivelCss" value="af-badge--bronce"/>
+            <c:set var="afNivelTexto" value="BRONCE"/>
+        </c:otherwise>
+    </c:choose>
+
+    <span class="af-reputacion-grupo">
+        <span class="af-badge ${afNivelCss}"
+              title="${not empty ciudadano.nivelConfiabilidad ? ciudadano.nivelConfiabilidad.descripcion : afNivelTexto}"
+              data-nivel="${afNivelTexto}">
+            <c:out value="${afNivelTexto}"/> &middot; <c:out value="${ciudadano.puntosReputacion}"/> pts
+        </span>
+        <c:if test="${ciudadano.reportesFalsos gt 0}">
+            <span class="af-badge af-badge--faltas" data-faltas="${ciudadano.reportesFalsos}">
+                Faltas: <c:out value="${ciudadano.reportesFalsos}"/>/3
+            </span>
+        </c:if>
+        <c:if test="${ciudadano.suspendido}">
+            <span class="af-badge af-badge--suspendido" data-suspendido="true">
+                CUENTA SUSPENDIDA
+            </span>
+        </c:if>
+    </span>
+</c:if>
