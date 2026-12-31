@@ -1,0 +1,26 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Átomo: Badge que refleja el resultado de calificación de veracidad del conato.
+    En Incendio.java: calificadoVeraz null = sin calificar, true = verídico, false = falsa alarma.
+    Requiere en contexto: incendio (ec.edu.epn.alerfire.model.Incendio).
+--%>
+<c:if test="${not empty incendio}">
+    <c:choose>
+        <c:when test="${incendio.calificadoVeraz eq true}">
+            <span class="af-badge af-badge--veraz" data-calificacion="VERAZ">
+                Veraz (+50 pts)
+            </span>
+        </c:when>
+        <c:when test="${incendio.calificadoVeraz eq false}">
+            <span class="af-badge af-badge--falsa" data-calificacion="FALSA_ALARMA">
+                Falsa Alarma (-100 pts)
+            </span>
+        </c:when>
+        <c:otherwise>
+            <span class="af-badge af-badge--pendiente" data-calificacion="SIN_CALIFICAR">
+                Sin calificar
+            </span>
+        </c:otherwise>
+    </c:choose>
+</c:if>
