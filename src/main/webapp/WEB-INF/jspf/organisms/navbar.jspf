@@ -6,6 +6,7 @@
         <ul class="af-nav__links">
             <li><a class="af-nav__link" href="${pageContext.request.contextPath}/home">Inicio</a></li>
             <li><a class="af-nav__link" href="${pageContext.request.contextPath}/incendios">Conatos</a></li>
+            <li><a class="af-nav__link" href="${pageContext.request.contextPath}/reportar">Reportar</a></li>
         </ul>
         <c:if test="${not empty sessionScope.usuario}">
             <div class="af-nav__user">
