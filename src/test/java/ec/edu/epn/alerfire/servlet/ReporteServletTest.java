@@ -62,6 +62,7 @@ class ReporteServletTest {
     void impideRegistroYMostrarMotivoCuandoCiudadanoEstaSuspendido() throws Exception {
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(ciudadanoSuspendido);
+        when(reporteService.obtenerCiudadanoActualizado(ciudadanoSuspendido)).thenReturn(ciudadanoSuspendido);
         when(request.getContextPath()).thenReturn("");
 
         servlet.doPost(request, response);
@@ -76,6 +77,7 @@ class ReporteServletTest {
     void muestraEstadoSuspendidoEnDoGetParaCiudadanoConTresFaltas() throws Exception {
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(ciudadanoSuspendido);
+        when(reporteService.obtenerCiudadanoActualizado(ciudadanoSuspendido)).thenReturn(ciudadanoSuspendido);
         when(request.getRequestDispatcher("/WEB-INF/views/pages/reportar-incendio.jsp")).thenReturn(dispatcher);
 
         servlet.doGet(request, response);
@@ -94,6 +96,7 @@ class ReporteServletTest {
 
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(ciudadanoActivo);
+        when(reporteService.obtenerCiudadanoActualizado(ciudadanoActivo)).thenReturn(ciudadanoActivo);
         when(request.getParameter("descripcion")).thenReturn("Humo denso en quebrada");
         when(request.getParameter("latitud")).thenReturn("-0.18");
         when(request.getParameter("longitud")).thenReturn("-78.47");
@@ -106,7 +109,7 @@ class ReporteServletTest {
 
         verify(reporteService).registrarReporte(eq(ciudadanoActivo), eq("Humo denso en quebrada"), any(Ubicacion.class));
         verify(session).setAttribute(eq("mensajeExito"), contains("#7"));
-        verify(response).sendRedirect("/mapa?idSeleccionado=7");
+        verify(response).sendRedirect("/incendios");
     }
 
     @Test
@@ -125,6 +128,7 @@ class ReporteServletTest {
     void noRegistraCuandoDescripcionEstaVacia() throws Exception {
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(ciudadanoActivo);
+        when(reporteService.obtenerCiudadanoActualizado(ciudadanoActivo)).thenReturn(ciudadanoActivo);
         when(request.getParameter("descripcion")).thenReturn("   ");
         when(request.getContextPath()).thenReturn("");
 

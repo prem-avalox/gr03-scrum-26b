@@ -9,5 +9,12 @@ import ec.edu.epn.alerfire.model.Ubicacion;
  */
 public interface IReporteService {
 
+    /**
+     * Recarga el estado vigente del ciudadano (por ejemplo, si acaba de ser suspendido).
+     */
+    default Ciudadano obtenerCiudadanoActualizado(Ciudadano ciudadano) {
+        return ciudadano;
+    }
+
     Incendio registrarReporte(Ciudadano ciudadano, String descripcion, Ubicacion ubicacion);
 }

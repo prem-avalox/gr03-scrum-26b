@@ -4,6 +4,7 @@ import ec.edu.epn.alerfire.model.Ciudadano;
 import ec.edu.epn.alerfire.model.Incendio;
 import ec.edu.epn.alerfire.model.Ubicacion;
 import ec.edu.epn.alerfire.service.IReporteService;
+import ec.edu.epn.alerfire.service.ReporteServiceImpl;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -21,13 +22,15 @@ import java.io.IOException;
 public class ReporteServlet extends HttpServlet {
 
     private static final String RUTA_REPORTAR = "/reportar";
+    private static final String RUTA_INCENDIOS = "/incendios";
     private static final String VISTA_REPORTAR = "/WEB-INF/views/pages/reportar-incendio.jsp";
     private static final String MOTIVO_SUSPENSION =
             "Cuenta suspendida por acumular 3 falsas alarmas. No puede registrar nuevos reportes.";
 
-    private IReporteService reporteService;
+    private final IReporteService reporteService;
 
     public ReporteServlet() {
+        this(new ReporteServiceImpl());
     }
 
     public ReporteServlet(IReporteService reporteService) {
@@ -41,6 +44,7 @@ public class ReporteServlet extends HttpServlet {
         if (ciudadano == null) {
             return;
         }
+        ciudadano = refrescarCiudadano(req.getSession(false), ciudadano);
 
         boolean suspendido = ciudadano.isSuspendido();
         req.setAttribute("ciudadano", ciudadano);
@@ -62,6 +66,8 @@ public class ReporteServlet extends HttpServlet {
         }
 
         HttpSession session = req.getSession(false);
+        ciudadano = refrescarCiudadano(session, ciudadano);
+
         if (ciudadano.isSuspendido()) {
             resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
             redirigirConError(req, resp, session,
@@ -81,15 +87,31 @@ public class ReporteServlet extends HttpServlet {
             return;
         }
 
-        Ubicacion ubicacion = construirUbicacion(req);
-        Incendio creado = reporteService.registrarReporte(ciudadano, descripcion.trim(), ubicacion);
-        if (creado == null) {
-            redirigirConError(req, resp, session, "No se pudo registrar el reporte.");
-            return;
+        try {
+            Ubicacion ubicacion = construirUbicacion(req);
+            Incendio creado = reporteService.registrarReporte(ciudadano, descripcion.trim(), ubicacion);
+            if (creado == null) {
+                redirigirConError(req, resp, session, "No se pudo registrar el reporte.");
+                return;
+            }
+            session.setAttribute("mensajeExito", "Reporte #" + creado.getId() + " registrado correctamente.");
+            resp.sendRedirect(req.getContextPath() + RUTA_INCENDIOS);
+        } catch (IllegalStateException ex) {
+            resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            redirigirConError(req, resp, session, ex.getMessage());
         }
+    }
 
-        session.setAttribute("mensajeExito", "Reporte #" + creado.getId() + " registrado correctamente.");
-        resp.sendRedirect(req.getContextPath() + "/mapa?idSeleccionado=" + creado.getId());
+    private Ciudadano refrescarCiudadano(HttpSession session, Ciudadano ciudadano) {
+        if (reporteService == null) {
+            return ciudadano;
+        }
+        Ciudadano actualizado = reporteService.obtenerCiudadanoActualizado(ciudadano);
+        if (actualizado != null && session != null) {
+            session.setAttribute("usuario", actualizado);
+            return actualizado;
+        }
+        return ciudadano;
     }
 
     private Ciudadano validarCiudadano(HttpServletRequest req, HttpServletResponse resp) throws IOException {
