@@ -1,0 +1,82 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Átomo (HU-01 / T06): Acción "+50 Veraz" para confirmar la veracidad del reporte.
+    Contrato:
+      - Visible únicamente para rol Bombero (esBombero == true).
+      - Envía POST a /reputacion con accion=calificar_veraz e incendioId=${incendio.id}.
+      - Se habilita únicamente si:
+          1) estado es EN_PROCESO_DE_ATENCION, BAJO_CONTROL o EXTINTO
+          2) ciudadano asociado existe y suspendido == false
+          3) no ha sido calificado antes (calificadoVeraz == null)
+      - En estado REPORTADO (u otra condición no válida) el botón aparece inhabilitado.
+    Requiere en contexto: incendio (Incendio), esBombero (Boolean).
+--%>
+<c:if test="${esBombero and not empty incendio}">
+    <c:set var="afEstadoNombre" value="${not empty incendio.estado ? incendio.estado.name() : ''}"/>
+    <c:set var="afEstadoAptoVeraz"
+           value="${afEstadoNombre eq 'EN_PROCESO_DE_ATENCION'
+                    or afEstadoNombre eq 'BAJO_CONTROL'
+                    or afEstadoNombre eq 'EXTINTO'}"/>
+    <c:set var="afCiudadanoActivo"
+           value="${not empty incendio.ciudadano and not incendio.ciudadano.suspendido}"/>
+    <c:set var="afSinCalificar" value="${incendio.calificadoVeraz == null}"/>
+    <c:set var="afPuedeCalificarVeraz"
+           value="${afEstadoAptoVeraz and afCiudadanoActivo and afSinCalificar}"/>
+
+    <c:choose>
+        <c:when test="${afEstadoNombre eq 'REPORTADO'}">
+            <c:set var="afMotivoBloqueoVeraz"
+                   value="Inhabilitado en estado Reportado: el conato debe estar En Proceso de Atención, Bajo Control o Extinto."/>
+        </c:when>
+        <c:when test="${not afSinCalificar}">
+            <c:set var="afMotivoBloqueoVeraz"
+                   value="Este conato ya fue calificado anteriormente."/>
+        </c:when>
+        <c:when test="${empty incendio.ciudadano}">
+            <c:set var="afMotivoBloqueoVeraz"
+                   value="El reporte no cuenta con un ciudadano asociado para bonificar."/>
+        </c:when>
+        <c:when test="${incendio.ciudadano.suspendido}">
+            <c:set var="afMotivoBloqueoVeraz"
+                   value="No es posible bonificar a un ciudadano con cuenta suspendida."/>
+        </c:when>
+        <c:when test="${not afEstadoAptoVeraz}">
+            <c:set var="afMotivoBloqueoVeraz"
+                   value="El estado actual del conato no permite confirmar veracidad."/>
+        </c:when>
+        <c:otherwise>
+            <c:set var="afMotivoBloqueoVeraz"
+                   value="Confirmar veracidad del reporte y bonificar +50 puntos al ciudadano."/>
+        </c:otherwise>
+    </c:choose>
+
+    <form class="af-inline-form"
+          action="${pageContext.request.contextPath}/reputacion"
+          method="post">
+        <input type="hidden" name="accion" value="calificar_veraz"/>
+        <input type="hidden" name="incendioId" value="${incendio.id}"/>
+        <c:choose>
+            <c:when test="${afPuedeCalificarVeraz}">
+                <button type="submit"
+                        class="af-btn af-btn--veraz"
+                        title="${afMotivoBloqueoVeraz}"
+                        data-accion="calificar_veraz"
+                        data-incendio-id="${incendio.id}">
+                    +50 Veraz
+                </button>
+            </c:when>
+            <c:otherwise>
+                <button type="submit"
+                        class="af-btn af-btn--veraz af-btn--disabled"
+                        disabled="disabled"
+                        aria-disabled="true"
+                        title="${afMotivoBloqueoVeraz}"
+                        data-accion="calificar_veraz"
+                        data-incendio-id="${incendio.id}">
+                    +50 Veraz
+                </button>
+            </c:otherwise>
+        </c:choose>
+    </form>
+</c:if>
