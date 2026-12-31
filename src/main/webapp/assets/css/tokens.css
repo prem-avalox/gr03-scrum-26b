@@ -1,0 +1,56 @@
+:root {
+    --af-color-primary: #b91c1c;
+    --af-color-primary-dark: #7f1d1d;
+    --af-color-surface: #ffffff;
+    --af-color-bg: #f8fafc;
+    --af-color-text: #0f172a;
+    --af-color-muted: #475569;
+    --af-color-border: #e2e8f0;
+    --af-radius-md: 0.5rem;
+    --af-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--af-font-sans);
+    background-color: var(--af-color-bg);
+    color: var(--af-color-text);
+    line-height: 1.5;
+}
+
+.af-header {
+    background-color: var(--af-color-primary-dark);
+    color: #ffffff;
+    padding: 1rem 1.5rem;
+}
+
+.af-header__brand {
+    font-weight: 700;
+    font-size: 1.125rem;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.af-main {
+    max-width: 960px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+.af-card {
+    background-color: var(--af-color-surface);
+    border: 1px solid var(--af-color-border);
+    border-radius: var(--af-radius-md);
+    padding: 1.5rem;
+}
+
+.af-footer {
+    text-align: center;
+    color: var(--af-color-muted);
+    font-size: 0.875rem;
+    padding: 1.5rem;
+}

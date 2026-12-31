@@ -1,0 +1,4 @@
+<%@ page pageEncoding="UTF-8" %>
+<footer class="af-footer">
+    <p>AlerFire Release 2.0 &mdash; EPN FIS &middot; Grupo 03 (ISWD622)</p>
+</footer>

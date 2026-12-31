@@ -1,0 +1,6 @@
+<%@ page pageEncoding="UTF-8" %>
+<header class="af-header">
+    <nav aria-label="Navegación principal">
+        <a class="af-header__brand" href="${pageContext.request.contextPath}/home">AlerFire 2.0</a>
+    </nav>
+</header>
