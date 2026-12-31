@@ -1,0 +1,62 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Molécula: Tarjeta de un conato de incendio en /incendios.
+    Combina estado, calificación, datos de ubicación, reputación del ciudadano y acciones del bombero.
+    Requiere en contexto: incendio (Incendio), esBombero (Boolean).
+--%>
+<c:if test="${not empty incendio}">
+    <c:set var="ciudadano" value="${incendio.ciudadano}"/>
+    <article class="af-card af-incendio-card" data-incendio-id="${incendio.id}">
+        <header class="af-incendio-card__header">
+            <div class="af-incendio-card__title-group">
+                <h2 class="af-incendio-card__title">Conato #<c:out value="${incendio.id}"/></h2>
+                <c:if test="${not empty incendio.fechaHora}">
+                    <span class="af-incendio-card__meta">
+                        <c:out value="${incendio.fechaHora}"/>
+                    </span>
+                </c:if>
+            </div>
+            <div class="af-incendio-card__badges">
+                <%@ include file="/WEB-INF/jspf/atoms/badge-estado.jspf" %>
+                <%@ include file="/WEB-INF/jspf/atoms/badge-calificacion.jspf" %>
+            </div>
+        </header>
+
+        <div class="af-incendio-card__body">
+            <p class="af-incendio-card__desc">
+                <c:out value="${incendio.descripcion}"/>
+            </p>
+            <c:if test="${not empty incendio.ubicacion}">
+                <p class="af-incendio-card__location">
+                    <strong>Ubicación:</strong>
+                    <c:out value="${not empty incendio.ubicacion.direccion ? incendio.ubicacion.direccion : 'Sin dirección registrada'}"/>
+                    <span class="af-incendio-card__coords">
+                        (<c:out value="${incendio.ubicacion.latitud}"/>, <c:out value="${incendio.ubicacion.longitud}"/>)
+                    </span>
+                </p>
+            </c:if>
+        </div>
+
+        <div class="af-incendio-card__citizen">
+            <span class="af-incendio-card__citizen-label">Reportado por:</span>
+            <c:choose>
+                <c:when test="${not empty ciudadano}">
+                    <strong class="af-incendio-card__citizen-name">
+                        <c:out value="${ciudadano.nombre}"/>
+                    </strong>
+                    <%@ include file="/WEB-INF/jspf/atoms/badge-confiabilidad.jspf" %>
+                </c:when>
+                <c:otherwise>
+                    <span class="af-incendio-card__meta">Ciudadano no registrado</span>
+                </c:otherwise>
+            </c:choose>
+        </div>
+
+        <c:if test="${esBombero}">
+            <footer class="af-incendio-card__footer">
+                <%@ include file="/WEB-INF/jspf/molecules/acciones-bombero.jspf" %>
+            </footer>
+        </c:if>
+    </article>
+</c:if>

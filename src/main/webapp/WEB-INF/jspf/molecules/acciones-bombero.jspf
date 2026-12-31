@@ -1,0 +1,32 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Molécula: Barra de acciones de calificación de reputación exclusiva del rol Bombero.
+    Agrupa los átomos de calificación:
+      - T06 (HU-01): "+50 Veraz" (accion=calificar_veraz)
+      - T13 (HU-02): "-100 Falsa" (accion=sancionar_falsa_alarma)
+    Requiere en contexto: incendio (Incendio), esBombero (Boolean).
+--%>
+<c:if test="${esBombero and not empty incendio}">
+    <div class="af-actions" aria-label="Acciones de calificación del bombero">
+        <%@ include file="/WEB-INF/jspf/atoms/btn-calificar-veraz.jspf" %>
+        <%@ include file="/WEB-INF/jspf/atoms/btn-falsa-alarma.jspf" %>
+    </div>
+    <c:choose>
+        <c:when test="${not afPuedeCalificarVeraz and not afPuedeSancionarFalsa}">
+            <p class="af-action-hint">
+                <c:out value="${not empty afMotivoBloqueoFalsa ? afMotivoBloqueoFalsa : afMotivoBloqueoVeraz}"/>
+            </p>
+        </c:when>
+        <c:when test="${not afPuedeCalificarVeraz and not empty afMotivoBloqueoVeraz}">
+            <p class="af-action-hint">
+                <c:out value="${afMotivoBloqueoVeraz}"/>
+            </p>
+        </c:when>
+        <c:when test="${not afPuedeSancionarFalsa and not empty afMotivoBloqueoFalsa}">
+            <p class="af-action-hint">
+                <c:out value="${afMotivoBloqueoFalsa}"/>
+            </p>
+        </c:when>
+    </c:choose>
+</c:if>

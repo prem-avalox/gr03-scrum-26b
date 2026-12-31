@@ -1,0 +1,71 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%--
+    Átomo (HU-02 / T13): Acción "-100 Falsa" para sancionar un conato como falsa alarma.
+    Contrato:
+      - Visible únicamente para rol Bombero (esBombero == true).
+      - Envía POST a /reputacion con accion=sancionar_falsa_alarma e incendioId=${incendio.id}.
+      - Se habilita cuando el conato no ha sido calificado antes (calificadoVeraz == null),
+        tiene ciudadano asociado y su estado no es FALSA_ALARMA ni EXTINTO.
+    Requiere en contexto: incendio (Incendio), esBombero (Boolean).
+--%>
+<c:if test="${esBombero and not empty incendio}">
+    <c:set var="afEstadoNombreFalsa" value="${not empty incendio.estado ? incendio.estado.name() : ''}"/>
+    <c:set var="afEstadoAptoFalsa"
+           value="${afEstadoNombreFalsa ne 'FALSA_ALARMA' and afEstadoNombreFalsa ne 'EXTINTO'}"/>
+    <c:set var="afSinCalificarFalsa" value="${incendio.calificadoVeraz == null}"/>
+    <c:set var="afPuedeSancionarFalsa"
+           value="${afEstadoAptoFalsa and afSinCalificarFalsa and not empty incendio.ciudadano}"/>
+
+    <c:choose>
+        <c:when test="${afEstadoNombreFalsa eq 'FALSA_ALARMA'}">
+            <c:set var="afMotivoBloqueoFalsa"
+                   value="Este conato ya fue sancionado como falsa alarma."/>
+        </c:when>
+        <c:when test="${not afSinCalificarFalsa}">
+            <c:set var="afMotivoBloqueoFalsa"
+                   value="Este conato ya fue calificado anteriormente."/>
+        </c:when>
+        <c:when test="${afEstadoNombreFalsa eq 'EXTINTO'}">
+            <c:set var="afMotivoBloqueoFalsa"
+                   value="Un incendio extinto no puede sancionarse como falsa alarma."/>
+        </c:when>
+        <c:when test="${empty incendio.ciudadano}">
+            <c:set var="afMotivoBloqueoFalsa"
+                   value="El reporte no cuenta con un ciudadano asociado para sancionar."/>
+        </c:when>
+        <c:otherwise>
+            <c:set var="afMotivoBloqueoFalsa"
+                   value="Marcar como falsa alarma (-100 pts, suma 1 falta y suspende a la 3.ª falta)."/>
+        </c:otherwise>
+    </c:choose>
+
+    <form class="af-inline-form"
+          action="${pageContext.request.contextPath}/reputacion"
+          method="post">
+        <input type="hidden" name="accion" value="sancionar_falsa_alarma"/>
+        <input type="hidden" name="incendioId" value="${incendio.id}"/>
+        <c:choose>
+            <c:when test="${afPuedeSancionarFalsa}">
+                <button type="submit"
+                        class="af-btn af-btn--falsa"
+                        title="${afMotivoBloqueoFalsa}"
+                        data-accion="sancionar_falsa_alarma"
+                        data-incendio-id="${incendio.id}">
+                    -100 Falsa
+                </button>
+            </c:when>
+            <c:otherwise>
+                <button type="submit"
+                        class="af-btn af-btn--falsa af-btn--disabled"
+                        disabled="disabled"
+                        aria-disabled="true"
+                        title="${afMotivoBloqueoFalsa}"
+                        data-accion="sancionar_falsa_alarma"
+                        data-incendio-id="${incendio.id}">
+                    -100 Falsa
+                </button>
+            </c:otherwise>
+        </c:choose>
+    </form>
+</c:if>

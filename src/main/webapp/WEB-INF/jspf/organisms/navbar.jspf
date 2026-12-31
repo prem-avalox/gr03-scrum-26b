@@ -1,6 +1,25 @@
 <%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <header class="af-header">
-    <nav aria-label="Navegación principal">
+    <nav class="af-nav" aria-label="Navegación principal">
         <a class="af-header__brand" href="${pageContext.request.contextPath}/home">AlerFire 2.0</a>
+        <ul class="af-nav__links">
+            <li><a class="af-nav__link" href="${pageContext.request.contextPath}/home">Inicio</a></li>
+            <li><a class="af-nav__link" href="${pageContext.request.contextPath}/incendios">Conatos</a></li>
+            <li><a class="af-nav__link" href="${pageContext.request.contextPath}/reportar">Reportar</a></li>
+        </ul>
+        <c:if test="${not empty sessionScope.usuario}">
+            <div class="af-nav__user">
+                <span class="af-nav__user-name"><c:out value="${sessionScope.usuario.nombre}"/></span>
+                <c:choose>
+                    <c:when test="${sessionScope.rol eq 'BOMBERO' or sessionScope.rol eq 'Bombero' or sessionScope.usuario['class'].simpleName eq 'Bombero'}">
+                        <span class="af-badge af-badge--rol-bombero">Bombero</span>
+                    </c:when>
+                    <c:otherwise>
+                        <span class="af-badge af-badge--rol-ciudadano">Ciudadano</span>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+        </c:if>
     </nav>
 </header>
