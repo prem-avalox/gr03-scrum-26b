@@ -9,6 +9,9 @@ import javax.persistence.*;
 @Table(name = "ciudadanos")
 public class Ciudadano extends Usuario {
 
+    /** Número de falsas alarmas con el que la cuenta queda suspendida (HU-02, CA2). */
+    public static final int LIMITE_FALTAS = 3;
+
     @Column(length = 20)
     private String telefono;
 
@@ -72,5 +75,15 @@ public class Ciudadano extends Usuario {
 
     public void setSuspendido(boolean suspendido) {
         this.suspendido = suspendido;
+    }
+
+    /**
+     * Suspende la cuenta cuando el ciudadano alcanza el límite de faltas (HU-02 / T10).
+     * Debe llamarse después de aumentar el número de reportes falsos.
+     */
+    public void suspenderSiAlcanzaLimiteDeFaltas() {
+        if (reportesFalsos >= LIMITE_FALTAS) {
+            suspendido = true;
+        }
     }
 }
