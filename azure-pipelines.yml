@@ -1,0 +1,91 @@
+# Pipeline CI/CD de AlerFire Release 2.0 (GitHub -> Azure Pipelines -> Azure App Service)
+#
+# Variables requeridas en Azure DevOps (Pipelines -> Edit -> Variables) para activar el despliegue CD:
+#   - AZURE_SERVICE_CONNECTION : Nombre de la Service Connection ARM en Project settings -> Service connections
+#   - AZURE_WEBAPP_NAME        : Nombre de la Web App (Linux, Java 17 + Tomcat 9) en Azure Portal
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pr:
+  branches:
+    include:
+      - main
+      - develop
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: CI_Build_And_Test
+    displayName: 'CI: Compilar, JUnit 5, JaCoCo y empaquetar WAR'
+    jobs:
+      - job: BuildAndTest
+        displayName: 'Maven Build & Test (Java 17)'
+        steps:
+          - task: Maven@4
+            displayName: 'Ejecutar mvn clean test package'
+            inputs:
+              mavenPomFile: 'pom.xml'
+              goals: 'clean test package'
+              publishJUnitResults: true
+              testResultsFiles: '**/surefire-reports/TEST-*.xml'
+              codeCoverageToolOption: 'None'
+              javaHomeOption: 'JDKVersion'
+              jdkVersionOption: '1.17'
+              mavenVersionOption: 'Default'
+              mavenAuthenticateFeed: false
+              effectivePomSkip: false
+              sonarQubeRunAnalysis: false
+
+          - task: PublishCodeCoverageResults@2
+            displayName: 'Publicar cobertura JaCoCo en Azure DevOps'
+            condition: succeededOrFailed()
+            inputs:
+              summaryFileLocation: '$(System.DefaultWorkingDirectory)/target/site/jacoco/jacoco.xml'
+
+          - script: |
+              mkdir -p "$(Build.ArtifactStagingDirectory)"
+              cp target/alerfire.war "$(Build.ArtifactStagingDirectory)/ROOT.war"
+            displayName: 'Preparar ROOT.war para Tomcat en Azure App Service'
+
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publicar artefacto drop (ROOT.war)'
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)'
+              artifact: 'drop'
+              publishLocation: 'pipeline'
+
+  - stage: CD_Deploy_Azure_Portal
+    displayName: 'CD: Desplegar en Azure App Service (Azure Portal)'
+    dependsOn: CI_Build_And_Test
+    condition: >
+      and(
+        succeeded(),
+        ne(variables['Build.Reason'], 'PullRequest'),
+        or(
+          eq(variables['Build.SourceBranch'], 'refs/heads/develop'),
+          eq(variables['Build.SourceBranch'], 'refs/heads/main')
+        ),
+        ne(variables['AZURE_SERVICE_CONNECTION'], ''),
+        ne(variables['AZURE_WEBAPP_NAME'], '')
+      )
+    jobs:
+      - deployment: DeployWebApp
+        displayName: 'Desplegar ROOT.war a Tomcat 9 (Java 17)'
+        environment: 'alerfire-azure'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebApp@1
+                  displayName: 'Deploy WAR to Azure App Service'
+                  inputs:
+                    azureSubscription: '$(AZURE_SERVICE_CONNECTION)'
+                    appType: 'webAppLinux'
+                    appName: '$(AZURE_WEBAPP_NAME)'
+                    package: '$(Pipeline.Workspace)/drop/ROOT.war'
+                    runtimeStack: 'TOMCAT|9.0-java17'
