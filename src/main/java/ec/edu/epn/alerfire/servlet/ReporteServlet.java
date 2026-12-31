@@ -21,7 +21,7 @@ import java.io.IOException;
 public class ReporteServlet extends HttpServlet {
 
     private static final String RUTA_REPORTAR = "/reportar";
-    private static final String VISTA_REPORTAR = "/WEB-INF/views/pages/home.jsp";
+    private static final String VISTA_REPORTAR = "/WEB-INF/views/pages/reportar-incendio.jsp";
     private static final String MOTIVO_SUSPENSION =
             "Cuenta suspendida por acumular 3 falsas alarmas. No puede registrar nuevos reportes.";
 
@@ -43,6 +43,8 @@ public class ReporteServlet extends HttpServlet {
         }
 
         boolean suspendido = ciudadano.isSuspendido();
+        req.setAttribute("ciudadano", ciudadano);
+        req.setAttribute("suspendido", suspendido);
         req.setAttribute("cuentaSuspendida", suspendido);
         if (suspendido) {
             req.setAttribute("motivoSuspension", MOTIVO_SUSPENSION);

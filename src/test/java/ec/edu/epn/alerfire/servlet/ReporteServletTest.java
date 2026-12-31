@@ -76,10 +76,12 @@ class ReporteServletTest {
     void muestraEstadoSuspendidoEnDoGetParaCiudadanoConTresFaltas() throws Exception {
         when(request.getSession(false)).thenReturn(session);
         when(session.getAttribute("usuario")).thenReturn(ciudadanoSuspendido);
-        when(request.getRequestDispatcher("/WEB-INF/views/pages/home.jsp")).thenReturn(dispatcher);
+        when(request.getRequestDispatcher("/WEB-INF/views/pages/reportar-incendio.jsp")).thenReturn(dispatcher);
 
         servlet.doGet(request, response);
 
+        verify(request).setAttribute("ciudadano", ciudadanoSuspendido);
+        verify(request).setAttribute("suspendido", true);
         verify(request).setAttribute("cuentaSuspendida", true);
         verify(request).setAttribute(eq("motivoSuspension"), contains("3 falsas alarmas"));
         verify(dispatcher).forward(request, response);
