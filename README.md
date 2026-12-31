@@ -9,10 +9,41 @@
 
 ## Propósito del Repositorio
 
-Repositorio limpio iniciado desde cero para gestionar el desarrollo incremental de **AlerFire** aplicando **Scrum**, integrando:
-- **Planificación ágil y seguimiento en Azure DevOps (Azure Boards):** Organización `gr03-scrum-26b` / Proyecto `GR03SCRUM26B`.
-- **Control de versiones e integración mediante Pull Requests en GitHub:** `https://github.com/prem-avalox/gr03-scrum-26b`.
-- **Estrategia formal de ramificación y Definition of Done (DoD):** documentadas en [`CONTRIBUTING.md`](./CONTRIBUTING.md).
+Repositorio limpio iniciado desde cero para gestionar el desarrollo incremental de **AlerFire (Release 2.0)** aplicando **Scrum**, integrando:
+- **Planificación ágil y seguimiento en Azure DevOps (Azure Boards):** `https://dev.azure.com/Maria-Alquinga/GR03SCRUM26B`
+- **Control de versiones e integración mediante Pull Requests en GitHub:** `https://github.com/prem-avalox/gr03-scrum-26b`
+- **Estrategia formal de ramificación y Definition of Done (DoD):** documentadas en [`CONTRIBUTING.md`](./CONTRIBUTING.md)
+
+---
+
+## Estructura Base del Proyecto (MVC/BCE + Atomic Design)
+
+```text
+src/
+├── main/
+│   ├── java/ec/edu/epn/alerfire/
+│   │   ├── model/       # Entidades JPA y enums (Usuario, Ciudadano, Bombero, Incendio, Ubicacion...)
+│   │   ├── dao/         # Acceso a datos con Hibernate
+│   │   ├── service/     # Reglas de negocio (TDD)
+│   │   ├── servlet/     # Controladores HTTP (Servlets)
+│   │   └── util/        # HibernateUtil, AppContextListener
+│   ├── resources/       # hibernate.cfg.xml (H2 en archivo)
+│   └── webapp/
+│       ├── assets/css/  # Tokens y estilos base
+│       └── WEB-INF/
+│           ├── jspf/    # Diseño Atómico: atoms/, molecules/, organisms/, templates/
+│           └── views/pages/
+└── test/
+    ├── java/ec/edu/epn/alerfire/
+    └── resources/       # hibernate.cfg.xml (H2 en memoria para pruebas)
+```
+
+### Comandos útiles (Java 17 + Maven)
+```bash
+mvn clean test          # Compila, ejecuta JUnit 5 y genera reporte JaCoCo en target/site/jacoco/index.html
+mvn clean package       # Empaqueta target/alerfire.war
+mvn jetty:run           # Levanta servidor local en http://localhost:8080/home
+```
 
 ---
 

@@ -1,0 +1,12 @@
+services:
+  alerfire-app:
+    image: alerfire:2.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: alerfire_gr03_scrum
+    ports:
+      - "8080:8080"
+    environment:
+      - JAVA_OPTS=-Xmx512m
+    restart: unless-stopped
